@@ -291,7 +291,7 @@ $('c-group').innerHTML=gOpts('other');for(const x of document.querySelectorAll('
 addEventListener('hashchange',()=>{if(readInvite())return begin();route();if(!edit)scrollTo(0,0)});let cw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w&&w!==cw){cw=w;drawGraphs()}});ro.observe($('chart'));
 
 /* ---------- Colours: each device keeps its own choice ---------- */
-const SKINS=[['indigo','Indigo and vermilion','#22346b','#d3381c'],['aegean','Aegean','#0d2a66','#2563eb'],['noir','Noir and emerald','#17171a','#0b7a64'],['lilac','Lilac and lemon','#c5b3ff','#e3f171'],['peach','Peach and mint','#ffb38a','#a8e6cf'],['coral','Coral and pink','#f0452a','#ffa9c8']];
+const SKINS=[['lilac','Lilac and lemon','#c5b3ff','#e3f171'],['indigo','Indigo and vermilion','#22346b','#d3381c'],['aegean','Aegean','#0d2a66','#2563eb'],['noir','Noir and emerald','#17171a','#0b7a64'],['peach','Peach and mint','#ffb38a','#a8e6cf'],['coral','Coral and pink','#f0452a','#ffa9c8']];
 function drawSkins(){const now=document.documentElement.dataset.skin;$('skins').innerHTML=SKINS.map(([id,n,a,b])=>`<button type="button" data-v="${id}" aria-pressed="${id===now}"><i style="background:linear-gradient(90deg,${a} 50%,${b} 50%)"></i>${n}</button>`).join('');document.querySelector('meta[name=theme-color]').content=(SKINS.find(x=>x[0]===now)||SKINS[0])[2]}
 $('skins').onclick=e=>{const b=e.target.closest('button');if(b){LS.set('skin',b.dataset.v);document.documentElement.dataset.skin=b.dataset.v;drawSkins();draw()}};drawSkins();
 
