@@ -4,40 +4,40 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#101418" media="(prefers-color-scheme:dark)">
+<meta name="theme-color" content="#f0452a">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Expenses">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/192.png"><link rel="apple-touch-icon" href="icons/180.png">
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.js"></script>
 </head><body>
-<header><div class="wrap"><h1>Shared expenses</h1>
-<small id="who" style="margin-left:auto"></small>
-<nav id="nav" hidden aria-label="Sections"><a href="#expenses">Expenses</a><a href="#graphs">Graphs</a><a href="#repeating">Repeating</a><a href="#setup">Setup</a></nav></div></header>
+<header><div class="wrap"><h1 class="grow" id="title">Shared expenses</h1><nav id="nav" hidden aria-label="Sections"><a href="#expenses" data-i="list">Expenses</a><a href="#graphs" data-i="chart">Graphs</a><button id="new" type="button" data-i="plus" aria-label="Add expense"><span>Add expense</span></button><a href="#repeating" data-i="repeat">Repeating</a><a href="#setup" data-i="gear">Setup</a></nav><span class="av" id="who" hidden></span></div></header>
+<div class="hero" id="hero" hidden><div id="half"></div><div class="wrap"><p id="owe"></p><b class="big" id="bal"></b>
+<button id="paybtn" type="button">Settle up</button>
+<form id="pay" hidden><p id="paywho"></p><div class="two"><label>Amount (€)<input id="payamt" inputmode="decimal" autocomplete="off"></label><label>Date<input id="paydate" type="date"></label></div>
+<div class="row"><button>Record payment</button><button type="button" class="link" id="payswap">Swap direction</button><button type="button" class="link" id="paycancel">Cancel</button></div></form>
+<div class="sides" id="sides"></div></div></div>
 <div class="wrap"><p id="state" role="status">Opening…</p></div>
-
 <form class="gate" id="login" hidden><h2>Sign in</h2><label>Email<input id="l-email" type="email" autocomplete="username" required></label><label>Password<input id="l-pass" type="password" autocomplete="current-password" required></label><p id="l-err" role="alert"></p><button class="main" id="l-go">Sign in</button><button type="button" class="link" id="l-forgot">Forgot your password?</button></form>
 <form class="gate" id="first" hidden><h2>Who shares these expenses?</h2><label>Your name<input id="s-me" maxlength="30" autocomplete="given-name" required></label><label>The other person’s name<input id="s-other" maxlength="30" autocomplete="off" required></label><button class="main">Start</button></form>
 <div class="gate" id="which" hidden><h2>Which one are you?</h2><p class="soft">You choose this once for your login.</p><div class="choice" id="choice"></div></div>
-<section class="view wrap" id="v-expenses" hidden>
-<div class="top">
-<div class="slab"><p id="owe"></p><b id="bal"></b><p class="soft" id="monthline"></p><div id="topcats"></div>
-<button id="paybtn" type="button" style="margin-top:auto">Settle up</button>
-<form id="pay" hidden><p id="paywho"></p><div class="two"><label>Amount (€)<input id="payamt" inputmode="decimal" autocomplete="off"></label><label>Date<input id="paydate" type="date"></label></div>
-<div class="row"><button>Record payment</button><button type="button" class="link" id="payswap">Swap direction</button><button type="button" class="link" id="paycancel">Cancel</button></div></form></div>
-<form class="add" id="form" autocomplete="off"><h2 id="formtitle">Add an expense</h2>
-<label class="h">What for<input id="f-title" list="titles" maxlength="120"></label><datalist id="titles"></datalist>
-<label class="h">Amount (€)<input id="f-amt" inputmode="decimal" placeholder="0.00"></label>
-<label class="t c">Category<select id="f-cat"></select></label>
-<label class="t">Paid by<select id="f-payer"></select></label>
-<label class="t">Date<input id="f-date" type="date"></label>
-<label class="h">Split<select id="f-mode"></select></label>
-<label class="h" id="valwrap" hidden><span id="vallabel"></span><input id="f-val" inputmode="decimal"></label>
-<small id="splitline" aria-live="polite"></small>
-<label id="repwrap" class="check" style="display:flex"><input type="checkbox" id="f-rep" style="margin:0">Repeat every month on this day</label>
-<div class="row"><button class="main" id="save">Add expense</button><button type="button" id="cancel" hidden>Cancel</button><button type="button" id="del" hidden>Delete</button></div></form></div>
-<div class="filters"><label>Search<input id="q" type="search" placeholder="Rent, dinner…"></label><label>Category<select id="q-cat"></select></label><label>Paid by<select id="q-payer"></select></label><label>Month<select id="q-month"></select></label></div>
-<small id="found"></small><div id="list"></div><button id="more" type="button" hidden style="margin-top:16px">Show more</button>
-</section>
+<section class="view wrap" id="v-expenses" hidden><div class="cols"><div id="month"></div><div>
+<div class="find"><input id="q" type="search" placeholder="Search expenses" aria-label="Search expenses"><button type="button" id="ftoggle" aria-expanded="false" aria-controls="more-f">Filter</button></div>
+<div id="more-f" hidden><label>Category<select id="q-cat"></select></label><label>Paid by<select id="q-payer"></select></label><label>Month<select id="q-month"></select></label></div>
+<small id="found"></small><div id="list"></div><button id="more" type="button" hidden style="margin-top:16px">Show more</button></div></div></section>
+
+<dialog id="sheet" aria-labelledby="formtitle"><form id="form" autocomplete="off" novalidate>
+<div class="shead"><h2 id="formtitle">Add an expense</h2><button type="button" id="cancel" data-i="x" aria-label="Close"></button></div>
+<label class="amt"><span aria-hidden="true">€</span><input id="f-amt" inputmode="decimal" placeholder="0.00" aria-label="Amount in euros"></label>
+<label>What for<input id="f-title" list="titles" maxlength="120"></label><datalist id="titles"></datalist>
+<fieldset><legend>Category</legend><div class="seg" id="quick" style="margin-bottom:8px"></div><select id="f-cat" aria-label="All categories"></select></fieldset>
+<fieldset><legend>Paid by</legend><div class="seg" id="s-payer"></div><select id="f-payer" class="sr" tabindex="-1" aria-hidden="true"></select></fieldset>
+<fieldset><legend>Split</legend><div class="seg" id="s-mode"></div><select id="f-mode" class="sr" tabindex="-1" aria-hidden="true"></select></fieldset>
+<label id="valwrap" hidden><span id="vallabel"></span><input id="f-val" inputmode="decimal"></label>
+<div id="splitline" aria-live="polite"></div>
+<label>Date<input id="f-date" type="date"></label>
+<label id="repwrap" class="check">Repeat every month on this day<input type="checkbox" id="f-rep"></label>
+<p id="ferr" role="alert"></p>
+<div class="row"><button class="main" id="save">Add expense</button><button id="again" value="again">Add another</button><button type="button" id="del" hidden>Delete</button></div></form></dialog>
 
 <section class="view wrap" id="v-graphs" hidden>
 <div class="gf"><label>Period<select id="g-range"><option value="6">6 months</option><option value="12" selected>12 months</option><option value="24">24 months</option><option value="all">All, by year</option></select></label><label>Whose spending<select id="g-scope"></select></label><label>Category<select id="g-cat"></select></label></div>
@@ -49,7 +49,7 @@
 <details style="margin-top:32px"><summary>See the numbers as a table</summary><div class="scroll" id="gtable"></div></details>
 </section>
 
-<section class="view wrap" id="v-repeating" hidden><h2>Repeating every month</h2><p class="soft" style="margin:6px 0 16px;max-width:62ch">These are added for you the first time either of you opens the page on or after the due day. To create one, tick “Repeat every month” when you add an expense.</p><div id="reps"></div></section>
+<section class="view wrap" id="v-repeating" hidden><p class="soft" style="margin:0 0 16px;max-width:62ch">These are added for you the first time either of you opens the app on or after the due day. To create one, tick “Repeat every month” when you add an expense.</p><div id="reps"></div></section>
 
 <section class="view wrap" id="v-setup" hidden>
 <div class="card"><h2>Bring in your Splitwise history</h2><p class="soft" style="max-width:62ch">In Splitwise, open your group and export it as a spreadsheet (CSV). A CSV from your earlier Claude page works too. Choose the file here. You see a preview before anything is saved, and rows you already imported are skipped.</p><div id="drop"><input type="file" id="csv" accept=".csv,text/csv" aria-label="Splitwise CSV file"></div><div id="preview"></div></div>
