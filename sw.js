@@ -1,6 +1,6 @@
 // Keeps a copy of the app itself on the device, so it opens without a connection.
 // VERSION and FILES are filled in by tools/build.mjs. Expenses are stored by Firestore, not here.
-const VERSION = 'b75bec4d52d4';
+const VERSION = '73a12e93ffe9';
 const FILES = ["./","index.html","style.css","app.js","store.js","settle.js","skin.js","settings.js","manifest.webmanifest","vendor/firebase.js","fonts/manrope-greek-wght-normal.woff2","fonts/manrope-latin-ext-wght-normal.woff2","fonts/manrope-latin-wght-normal.woff2","fonts/unbounded-latin-wght-normal.woff2","icons/180.png","icons/192.png","icons/512.png"];
 const CACHE = 'app-' + VERSION;
 
