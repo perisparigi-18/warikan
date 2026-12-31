@@ -7,19 +7,22 @@
 <meta name="theme-color" content="#f0452a">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Expenses">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/192.png"><link rel="apple-touch-icon" href="icons/180.png">
+<script src="skin.js"></script>
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.js"></script>
 </head><body>
-<header><div class="wrap"><h1 class="grow" id="title">Shared expenses</h1><nav id="nav" hidden aria-label="Sections"><a href="#expenses" data-i="list">Expenses</a><a href="#graphs" data-i="chart">Graphs</a><button id="new" type="button" data-i="plus" aria-label="Add expense"><span>Add expense</span></button><a href="#repeating" data-i="repeat">Repeating</a><a href="#setup" data-i="gear">Setup</a></nav><span class="av" id="who" hidden></span></div></header>
+<header><div class="wrap"><h1 class="grow"><button type="button" id="title" aria-haspopup="dialog" disabled><span>Shared expenses</span><i data-i="down"></i></button></h1><nav id="nav" hidden aria-label="Sections"><a href="#expenses" data-i="list">Expenses</a><a href="#graphs" data-i="chart">Graphs</a><button id="new" type="button" data-i="plus" aria-label="Add expense"><span>Add expense</span></button><a href="#repeating" data-i="repeat" data-only="us">Repeating</a><a href="#balances" data-i="swap" data-only="grp" hidden>Balances</a><a href="#setup" data-i="gear">Setup</a></nav><span class="av" id="who" hidden></span></div></header>
 <div class="hero" id="hero" hidden><div id="half"></div><div class="wrap"><p id="owe"></p><b class="big" id="bal"></b>
 <button id="paybtn" type="button">Settle up</button>
 <form id="pay" hidden><p id="paywho"></p><div class="two"><label>Amount (€)<input id="payamt" inputmode="decimal" autocomplete="off"></label><label>Date<input id="paydate" type="date"></label></div>
 <div class="row"><button>Record payment</button><button type="button" class="link" id="payswap">Swap direction</button><button type="button" class="link" id="paycancel">Cancel</button></div></form>
 <div class="sides" id="sides"></div></div></div>
 <div class="wrap"><p id="state" role="status">Opening…</p></div>
-<form class="gate" id="login" hidden><h2>Sign in</h2><label>Email<input id="l-email" type="email" autocomplete="username" required></label><label>Password<input id="l-pass" type="password" autocomplete="current-password" required></label><p id="l-err" role="alert"></p><button class="main" id="l-go">Sign in</button><button type="button" class="link" id="l-forgot">Forgot your password?</button></form>
+<form class="gate" id="login" hidden><h2 id="l-h">Sign in</h2><p id="l-intro" hidden></p><label>Email<input id="l-email" type="email" autocomplete="username" required></label><label>Password<input id="l-pass" type="password" autocomplete="current-password" required></label><p id="l-err" role="alert"></p><button class="main" id="l-go">Sign in</button><button type="button" class="link" id="l-swap" hidden></button><button type="button" class="link" id="l-forgot">Forgot your password?</button></form>
 <form class="gate" id="first" hidden><h2>Who shares these expenses?</h2><label>Your name<input id="s-me" maxlength="30" autocomplete="given-name" required></label><label>The other person’s name<input id="s-other" maxlength="30" autocomplete="off" required></label><button class="main">Start</button></form>
 <div class="gate" id="which" hidden><h2>Which one are you?</h2><p class="soft">You choose this once for your login.</p><div class="choice" id="choice"></div></div>
+<div class="gate" id="claim" hidden><h2 id="claim-h"></h2><div class="seg" id="claim-list"></div><form id="claim-new" class="gate-new"><label>Not on the list? Your name<input id="claim-name" maxlength="30" autocomplete="given-name"></label><button class="main">Join</button></form><button type="button" class="link" id="look" hidden>I’m not part of this group, just show me</button></div>
+<div class="gate" id="none" hidden><h2>No group yet</h2><p>Open the invite link a friend sent you, and the group will appear here.</p></div>
 <section class="view wrap" id="v-expenses" hidden><div class="cols"><div id="month"></div><div>
 <div class="find"><input id="q" type="search" placeholder="Search expenses" aria-label="Search expenses"><button type="button" id="ftoggle" aria-expanded="false" aria-controls="more-f">Filter</button></div>
 <div id="more-f" hidden><label>Category<select id="q-cat"></select></label><label>Paid by<select id="q-payer"></select></label><label>Month<select id="q-month"></select></label></div>
@@ -31,7 +34,8 @@
 <label>What for<input id="f-title" list="titles" maxlength="120"></label><datalist id="titles"></datalist>
 <fieldset><legend>Category</legend><div class="seg" id="quick" style="margin-bottom:8px"></div><select id="f-cat" aria-label="All categories"></select></fieldset>
 <fieldset><legend>Paid by</legend><div class="seg" id="s-payer"></div><select id="f-payer" class="sr" tabindex="-1" aria-hidden="true"></select></fieldset>
-<fieldset><legend>Split</legend><div class="seg" id="s-mode"></div><select id="f-mode" class="sr" tabindex="-1" aria-hidden="true"></select></fieldset>
+<fieldset id="split-g" hidden><legend>Shared by</legend><div class="seg" id="s-gm" style="margin-bottom:6px"><button type="button" data-v="eq">Equally</button><button type="button" data-v="amt">Exact amounts</button></div><div id="forwho"></div></fieldset>
+<fieldset id="split-us"><legend>Split</legend><div class="seg" id="s-mode"></div><select id="f-mode" class="sr" tabindex="-1" aria-hidden="true"></select></fieldset>
 <label id="valwrap" hidden><span id="vallabel"></span><input id="f-val" inputmode="decimal"></label>
 <div id="splitline" aria-live="polite"></div>
 <label>Date<input id="f-date" type="date"></label>
@@ -49,15 +53,25 @@
 <details style="margin-top:32px"><summary>See the numbers as a table</summary><div class="scroll" id="gtable"></div></details>
 </section>
 
+<section class="view wrap" id="v-balances" hidden><div class="cols even"><div><h2>Who pays whom</h2><div class="seg" id="b-how" style="margin:14px 0"><button type="button" data-v="few">Fewest payments</button><button type="button" data-v="all">Direct debts</button></div><p id="b-sum" class="soft" style="font-size:16px"></p><div id="b-pay"></div><button type="button" id="b-share" style="margin-top:14px">Share this summary</button></div><div><h2>Everyone’s balance</h2><div id="b-all" style="margin-top:8px"></div></div></div></section>
+
 <section class="view wrap" id="v-repeating" hidden><p class="soft" style="margin:0 0 16px;max-width:62ch">These are added for you the first time either of you opens the app on or after the due day. To create one, tick “Repeat every month” when you add an expense.</p><div id="reps"></div></section>
 
 <section class="view wrap" id="v-setup" hidden>
-<div class="card"><h2>Bring in your Splitwise history</h2><p class="soft" style="max-width:62ch">In Splitwise, open your group and export it as a spreadsheet (CSV). A CSV from your earlier Claude page works too. Choose the file here. You see a preview before anything is saved, and rows you already imported are skipped.</p><div id="drop"><input type="file" id="csv" accept=".csv,text/csv" aria-label="Splitwise CSV file"></div><div id="preview"></div></div>
+<div class="card grp"><h2>Invite people</h2><p class="soft" style="max-width:62ch">Anyone with this link can create a login, join this group, and see and edit everything in it. They can’t see your other groups.</p><input id="g-link" readonly aria-label="Invite link"><div><button class="main" id="g-invite" type="button">Send invite link</button></div></div>
+<div class="card grp"><h2>People</h2><div id="g-people"></div><form id="g-add" class="find"><input id="g-new" placeholder="Add names, separated by commas" aria-label="Add names, separated by commas" maxlength="300"><button>Add</button></form></div>
+<div class="card grp"><h2>Group name</h2><form id="g-rename" class="find"><input id="g-name" maxlength="40" aria-label="Group name"><button>Save</button></form></div>
+<div class="card"><h2>Colours</h2><p class="soft">This changes the app on this device only.</p><div class="seg" id="skins"></div></div>
+<div class="card us"><h2>Bring in your Splitwise history</h2><p class="soft" style="max-width:62ch">In Splitwise, open your group and export it as a spreadsheet (CSV). A CSV from your earlier Claude page works too. Choose the file here. You see a preview before anything is saved, and rows you already imported are skipped.</p><div id="drop"><input type="file" id="csv" accept=".csv,text/csv" aria-label="Splitwise CSV file"></div><div id="preview"></div></div>
 <div class="card"><h2>Download a copy</h2><p class="soft">Every expense and payment, as a CSV file for Excel or Google Sheets.</p><div><button id="export" type="button">Download CSV</button></div></div>
 <div class="card"><h2>Your login</h2><p class="soft" id="account"></p><div><button id="signout" type="button">Sign out on this device</button></div></div>
-<div class="card"><h2>Names</h2><form id="names" class="row"><label class="grow">First person<input id="n-a" maxlength="30"></label><label class="grow">Second person<input id="n-b" maxlength="30"></label><button style="align-self:end">Save names</button></form></div>
+<div class="card us"><h2>Names</h2><form id="names" class="row"><label class="grow">First person<input id="n-a" maxlength="30"></label><label class="grow">Second person<input id="n-b" maxlength="30"></label><button style="align-self:end">Save names</button></form></div>
 <div class="card"><h2>Categories</h2><p class="soft">The group sets the colour in the graphs. Removing a category keeps its past expenses.</p><form id="newcat" class="cr"><input id="c-name" placeholder="New category" aria-label="New category" maxlength="40"><select id="c-group" aria-label="Group"></select><button>Add</button></form><div id="catlist"></div></div>
+<div class="card grp"><h2>Finished with this group?</h2><p class="soft" id="g-endnote"></p><div><button type="button" id="g-end"></button></div></div>
 </section>
+
+<dialog id="switch" aria-labelledby="sw-h"><div class="sw"><div class="shead"><h2 id="sw-h">Your groups</h2><button type="button" id="switch-x" data-i="x" aria-label="Close"></button></div><div id="spaces"></div><button type="button" class="main" id="ngopen">New group</button>
+<form id="ng" hidden autocomplete="off"><label>Group name<input id="ng-name" maxlength="40" placeholder="Naxos trip"></label><label>Who else is coming?<input id="ng-people" maxlength="300" placeholder="Nikos, Elena, Giulia"></label><label class="check"><span id="ng-other"></span><input type="checkbox" id="ng-with" checked></label><button class="main">Create group</button></form></div></dialog>
 
 <div id="tip" hidden></div>
 <div id="toast" role="status" hidden><span></span><button class="link" type="button" hidden>Undo</button></div>

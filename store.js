@@ -28,6 +28,9 @@ export const db = {
 
 export const onUser = f => F.onAuthStateChanged(auth, f);
 export const signIn = (email, password) => F.signInWithEmailAndPassword(auth, email, password);
+export const signUp = (email, password) => F.createUserWithEmailAndPassword(auth, email, password);
+// Awaited on purpose: the group can only be opened once the server has accepted the invite.
+export const joinGroup = (group, uid, token) => F.setDoc(ref(`groups/${group}/members/${uid}`), { t: token });
 export const resetPassword = email => F.sendPasswordResetEmail(auth, email);
 export async function signOut() {
   await F.signOut(auth);

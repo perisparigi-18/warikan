@@ -2,8 +2,45 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid in ['UID_1', 'UID_2'];
+    // The couple who own the app
+    function isUs() {
+      return request.auth != null && request.auth.uid in ['UID_1', 'UID_2'];
+    }
+    // Someone who joined this group with its invite link
+    function joined(group) {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/groups/$(group)/members/$(request.auth.uid));
+    }
+
+    // The couple's own expenses
+    match /setup/{doc} { allow read, write: if isUs(); }
+    match /months/{doc} { allow read, write: if isUs(); }
+    match /recurring/{doc} { allow read, write: if isUs(); }
+
+    // Each guest's private list of groups
+    match /users/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['groups']);
+    }
+
+    match /groups/{group} {
+      allow read, write: if isUs();
+      allow get: if joined(group);
+      allow update: if joined(group)
+        && request.resource.data.owner == resource.data.owner
+        && request.resource.data.token == resource.data.token;
+
+      match /months/{month} {
+        allow read, write: if isUs() || joined(group);
+      }
+      match /members/{uid} {
+        allow read, delete: if isUs() || (request.auth != null && request.auth.uid == uid);
+        // Joining needs the secret code from the current invite link
+        allow create, update: if request.auth != null && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['t'])
+          && request.resource.data.t == get(/databases/$(database)/documents/groups/$(group)).data.token;
+      }
     }
   }
 }
