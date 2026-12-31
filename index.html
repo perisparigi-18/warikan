@@ -1,17 +1,17 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Shared expenses</title>
+<title>Warikan</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#c5b3ff">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Expenses">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Warikan">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/192.png"><link rel="apple-touch-icon" href="icons/180.png">
 <script src="skin.js"></script>
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.js"></script>
 </head><body>
-<header><div class="wrap"><h1 class="grow"><button type="button" id="title" aria-haspopup="dialog" disabled><span>Shared expenses</span><i data-i="down"></i></button></h1><nav id="nav" hidden aria-label="Sections"><a href="#expenses" data-i="list">Expenses</a><a href="#graphs" data-i="chart">Graphs</a><button id="new" type="button" data-i="plus" aria-label="Add expense"><span>Add expense</span></button><a href="#repeating" data-i="repeat" data-only="us">Repeating</a><a href="#balances" data-i="swap" data-only="grp" hidden>Balances</a><a href="#setup" data-i="gear">Setup</a></nav><span class="av" id="who" hidden></span></div></header>
+<header><div class="wrap"><h1 class="grow"><button type="button" id="title" aria-haspopup="dialog" disabled><span>Warikan 割り勘</span><i data-i="down"></i></button></h1><nav id="nav" hidden aria-label="Sections"><a href="#expenses" data-i="list">Expenses</a><a href="#graphs" data-i="chart">Graphs</a><button id="new" type="button" data-i="plus" aria-label="Add expense"><span>Add expense</span></button><a href="#repeating" data-i="repeat" data-only="us">Repeating</a><a href="#balances" data-i="swap" data-only="grp" hidden>Balances</a><a href="#setup" data-i="gear">Setup</a></nav><span class="av" id="who" hidden></span></div></header>
 <div class="hero" id="hero" hidden><div id="half"></div><div class="wrap"><p id="owe"></p><b class="big" id="bal"></b>
 <button id="paybtn" type="button">Settle up</button>
 <form id="pay" hidden><p id="paywho"></p><div class="two"><label>Amount (€)<input id="payamt" inputmode="decimal" autocomplete="off"></label><label>Date<input id="paydate" type="date"></label></div>

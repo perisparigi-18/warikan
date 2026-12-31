@@ -1,4 +1,6 @@
-# Shared expenses
+# Warikan
+
+Warikan (割り勘) is Japanese for splitting the bill.
 
 An installable web app for two people to split expenses. It works offline and syncs through Firebase.
 
